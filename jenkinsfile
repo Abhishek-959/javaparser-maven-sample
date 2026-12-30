@@ -66,7 +66,16 @@ pipeline {
                 echo 'Running code coverage'
 
                 sh 'mvn org.jacoco:jacoco-maven-plugin:0.8.13:prepare-agent test org.jacoco:jacoco-maven-plugin:0.8.13:report'
+                sh 'ls -lh target/jacoco.exec target/site/jacoco/'
             }
+            post {
+             success {
+               jacoco(
+                execPattern: 'target/jacoco.exec',
+                classPattern: 'target/classes',
+                sourcePattern: 'src/main/java'
+                )
+             }
         }
     }
 }
