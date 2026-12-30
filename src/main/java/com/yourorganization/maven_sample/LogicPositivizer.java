@@ -17,7 +17,7 @@ import java.nio.file.Paths;
  */
 public class LogicPositivizer {
     public static void main(String[] args) {
-        // JavaParser has a minimal logging class that normally logs nothing.
+        // JavaParser has a minimal logging class that normally los nothing.
         // Let's ask it to write to standard out:
         Log.setAdapter(new Log.StandardOutStandardErrorAdapter());
         
