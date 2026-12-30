@@ -10,7 +10,7 @@ pipeline {
     } 
  
     stages { 
-       /* stage('Checkout') {                   //when using pipeline script inside jenkins 
+       /* stage('Checkout') {                   //when using pipeline script
             steps { 
                 deleteDir() 
                 git branch: 'master', 
