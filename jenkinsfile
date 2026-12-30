@@ -1,5 +1,5 @@
 pipeline {
-    agent any
+    agent any    // or: agent { label 'your-agent-label' }
 
     environment {
         JAVA_HOME = '/opt/java/jdk-21.0.13.1+2'
@@ -8,17 +8,8 @@ pipeline {
     }
 
     parameters {
-        booleanParam(
-            name: 'UNIT',
-            defaultValue: true,
-            description: 'Run unit tests'
-        )
-
-        booleanParam(
-            name: 'code',
-            defaultValue: true,
-            description: 'Generate JaCoCo code coverage report'
-        )
+        booleanParam(name: 'UNIT', defaultValue: true, description: 'Run unit tests')
+        booleanParam(name: 'code', defaultValue: true, description: 'Generate JaCoCo code coverage report')
     }
 
     triggers {
@@ -26,7 +17,6 @@ pipeline {
     }
 
     stages {
-
         stage('Checkout') {
             steps {
                 checkout scm
@@ -37,7 +27,6 @@ pipeline {
             when {
                 changeset "src/main/**"
             }
-
             steps {
                 script {
                     env.BUILDME = 'yes'
@@ -50,13 +39,9 @@ pipeline {
             when {
                 environment name: 'BUILDME', value: 'yes'
             }
-
             steps {
                 script {
                     def unitstr = params.UNIT ? '' : '-Dmaven.test.skip=true'
-
-                    echo "Building Maven project"
-
                     sh "mvn clean package ${unitstr}"
                 }
             }
@@ -65,34 +50,21 @@ pipeline {
         stage('Code Coverage') {
             when {
                 anyOf {
-                    expression {
-                        return params.code
-                    }
-
+                    expression { return params.code }
                     environment name: 'BUILDME', value: 'yes'
                 }
             }
-
             steps {
                 echo 'Running JaCoCo code coverage'
-
-                sh '''
-                    mvn org.jacoco:jacoco-maven-plugin:0.8.13:prepare-agent \
-                        test \
-                        org.jacoco:jacoco-maven-plugin:0.8.13:report
-                '''
-
+                sh 'mvn test'
                 sh '''
                     echo "Checking JaCoCo reports"
                     ls -lh target/jacoco.exec
                     ls -lh target/site/jacoco/
                 '''
             }
-
             post {
                 success {
-                    echo 'Publishing JaCoCo report in Jenkins'
-
                     jacoco(
                         execPattern: 'target/jacoco.exec',
                         classPattern: 'target/classes',
@@ -104,16 +76,8 @@ pipeline {
     }
 
     post {
-        success {
-            echo 'Jenkins pipeline completed successfully'
-        }
-
-        failure {
-            echo 'Jenkins pipeline failed'
-        }
-
-        always {
-            echo 'Pipeline execution finished'
-        }
+        success { echo 'Jenkins pipeline completed successfully' }
+        failure { echo 'Jenkins pipeline failed' }
+        always  { echo 'Pipeline execution finished' }
     }
 }
