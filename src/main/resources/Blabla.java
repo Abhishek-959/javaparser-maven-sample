@@ -9,7 +9,7 @@ public class Blabla {
                 if (opcode != 4) {
                     do {
                         if (opcode != 5) {
-                            if (opcode == 6)
+                            if (opcode == 6) //changes
                                 ((Class94) this).anInt1477 = buf.readUnsignedShort();
                             else {
                                 if (opcode != 7) {
