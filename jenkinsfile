@@ -50,7 +50,7 @@ pipeline {
  
     }*/
        stage('build artifact'){
-         when{environment.name:BUILDME,value:'yes'}
+         when{environment.name:'BUILDME',value:'yes'}
 
          steps{
             script{
