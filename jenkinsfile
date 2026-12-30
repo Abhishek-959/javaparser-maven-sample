@@ -5,8 +5,8 @@ pipeline {
         PATH = "/opt/java/jdk-21.0.13.1+2/bin:/opt/maven/bin:${env.PATH}"
     } 
       parameters{
-      booleanParam(name:'UNIT',defaultValue:'true',description:'making unit')
-      booleanParam(name:'code',defaultValue:'true',description:'making code')
+      booleanParam(name:'UNIT',defaultValue: true,description:'making unit')
+      booleanParam(name:'code',defaultValue: true,description:'making code')
       }
  
     triggers { 
@@ -50,7 +50,9 @@ pipeline {
  
     }*/
        stage('build artifact'){
-         when{environment.name:'BUILDME',value:'yes'}
+         when{
+            environment name:'BUILDME', value:'yes'
+            }
 
          steps{
             script{
@@ -60,7 +62,7 @@ pipeline {
                     unitstr= '-Dmaven.test.skip=true'
                 }
             }
-            sh "mvn clean package${unitstr}"
+            sh "mvn clean package ${unitstr}"
 
         }
           }
