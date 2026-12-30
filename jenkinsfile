@@ -4,10 +4,15 @@ pipeline {
         JAVA_HOME = '/opt/java/jdk-21.0.13.1+2'
         PATH = "/opt/java/jdk-21.0.13.1+2/bin:/opt/maven/bin:${env.PATH}"
     } 
+      parameters{
+      booleanParam(name:'UNIT',defaultValue:'true',description:'making unit')
+      booleanParam(name:'code',defaultValue:'true',description:'making code')
+      }
  
     triggers { 
         githubPush() 
     } 
+
  
     stages { 
        /* stage('Checkout') {                   //when 
@@ -34,7 +39,7 @@ pipeline {
             echo "Changes detected in src/main" 
         } 
     } 
-} 
+}/*
        stage('Build') { 
          when { environment name: 'BUILDME', value: 'yes' } 
          steps { 
@@ -43,7 +48,22 @@ pipeline {
                
                     } 
  
-    } 
+    }*/
+       stage('build artifact'){
+         when{environment.name:BUILDME,value:'yes'}
+
+         steps{
+            script{
+                if (params.UNIT){
+                    unitstr = ""
+                } else{
+                    unitstr= '-Dmaven.test.skip=true'
+                }
+            }
+            sh "mvn clean package${unitstr}"
+
+        }
+          }
 } 
  //testing 
 }
