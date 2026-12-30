@@ -1,0 +1,49 @@
+pipeline { 
+    agent any 
+     environment { 
+        JAVA_HOME = '/opt/java/jdk-21.0.13.1+2'
+        PATH = "/opt/java/jdk-21.0.13.1+2/bin:/opt/maven/bin:${env.PATH}"
+    } 
+ 
+    triggers { 
+        githubPush() 
+    } 
+ 
+    stages { 
+       /* stage('Checkout') {                   //when using pipeline script inside jenkins 
+            steps { 
+                deleteDir() 
+                git branch: 'master', 
+                //    credentialsId: 'github-creds', 
+                    url: 'https://github.com/Abhishek-959/javaparser-maven-sample.git' 
+            } 
+        }*/ 
+ 
+        stage('Checkout') {          //when pipeline is from scm 
+            steps { 
+                checkout scm 
+            } 
+        } 
+        stage('Pre check') { 
+          when { 
+            changeset "src/main/**" 
+        } 
+         steps { 
+           script { 
+            env.BUILDME = "yes" 
+            echo "Changes detected in src/main" 
+        } 
+    } 
+} 
+       stage('Build') { 
+         when { environment name: 'BUILDME', value: 'yes' } 
+         steps { 
+            echo 'Hi...changes detected now building' 
+            sh 'mvn clean package' 
+               
+                    } 
+ 
+    } 
+} 
+ //testing 
+}
