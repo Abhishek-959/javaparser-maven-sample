@@ -1,86 +1,89 @@
-pipeline { 
-    agent any 
-     environment { 
+pipeline {
+    agent any
+
+    environment {
         JAVA_HOME = '/opt/java/jdk-21.0.13.1+2'
         PATH = "/opt/java/jdk-21.0.13.1+2/bin:/opt/maven/bin:${env.PATH}"
-    } 
-      parameters{
-      booleanParam(name:'UNIT',defaultValue: true,description:'making unit')
-      booleanParam(name:'code',defaultValue: true,description:'making code')
-      }
- 
-    triggers { 
-        githubPush() 
-    } 
+        BUILDME = 'no'
+    }
 
- 
-    stages { 
-       /* stage('Checkout') {                   //when 
-            steps { 
-                deleteDir() 
-                git branch: 'master', 
-                //    credentialsId: 'github-creds', 
-                    url: 'https://github.com/Abhishek-959/javaparser-maven-sample.git' 
-            } 
-        }*/ 
- 
-        stage('Checkout') {          //when pipeline is from scm 
-            steps { 
-                checkout scm 
-            } 
-        } 
-        stage('Pre check') { 
-          when { 
-            changeset "src/main/**" 
-        } 
-         steps { 
-           script { 
-            env.BUILDME = "yes" 
-            echo "Changes detected in src/main" 
-        } 
-    } 
-}/*
-       stage('Build') { 
-         when { environment name: 'BUILDME', value: 'yes' } 
-         steps { 
-            echo 'Hi...changes detected now building' 
-            sh 'mvn clean package' 
-               
-                    } 
- 
-    }*/
-        
-        stage('build artifact'){
-         when{
-            environment name:'BUILDME', value:'yes'
-            }
-         steps{
-            script{
-                if (params.UNIT){
-                    unitstr = ""
-                } else{
-                    unitstr= '-Dmaven.test.skip=true'
-                }
-            }
-            sh "mvn clean package ${unitstr}"
+    parameters {
+        booleanParam(
+            name: 'UNIT',
+            defaultValue: true,
+            description: 'Run unit tests'
+        )
 
+        booleanParam(
+            name: 'code',
+            defaultValue: true,
+            description: 'Run code coverage'
+        )
+    }
+
+    triggers {
+        githubPush()
+    }
+
+    stages {
+
+        stage('Checkout') {
+            steps {
+                checkout scm
+            }
         }
-          }
-        stage('code coverage'){
-            when{
-                allOf{
-                    expression{
-                        return params.code
-                        }
-                    environment.name:'BUILDME',value:'yes'
+
+        stage('Pre check') {
+            when {
+                changeset "src/main/**"
+            }
+
+            steps {
+                script {
+                    env.BUILDME = "yes"
+                    echo "Changes detected in src/main"
                 }
             }
-            steps{
-                echo "running code coverage"
-                dir("./src/main")
-                sh "mvn org.jacoco:jacoco-maven-plugin:0.8.13:prepare-agent test org.jacoco:jacoco-maven-plugin:0.8.13:report"
+        }
+
+        stage('Build Artifact') {
+            when {
+                environment name: 'BUILDME', value: 'yes'
             }
-        }  
-} 
- //testing 
+
+            steps {
+                script {
+                    def unitstr = ""
+
+                    if (params.UNIT) {
+                        unitstr = ""
+                    } else {
+                        unitstr = "-Dmaven.test.skip=true"
+                    }
+
+                    sh "mvn clean package ${unitstr}"
+                }
+            }
+        }
+
+        stage('Code Coverage') {
+            when {
+                allOf {
+                    expression {
+                        return params.code
+                    }
+
+                    environment name: 'BUILDME', value: 'yes'
+                }
+            }
+
+            steps {
+                echo "Running code coverage"
+
+                sh """
+                    mvn org.jacoco:jacoco-maven-plugin:0.8.13:prepare-agent test org.jacoco:jacoco-maven-plugin:0.8.13:report
+                """
+            }
+        }
+    }
 }
