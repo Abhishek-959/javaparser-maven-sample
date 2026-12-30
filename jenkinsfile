@@ -8,8 +8,17 @@ pipeline {
     }
 
     parameters {
-        booleanParam(name: 'UNIT', defaultValue: true, description: 'Run unit tests')
-        booleanParam(name: 'code', defaultValue: true, description: 'Run code coverage')
+        booleanParam(
+            name: 'UNIT',
+            defaultValue: true,
+            description: 'Run unit tests'
+        )
+
+        booleanParam(
+            name: 'code',
+            defaultValue: true,
+            description: 'Generate JaCoCo code coverage report'
+        )
     }
 
     triggers {
@@ -46,6 +55,8 @@ pipeline {
                 script {
                     def unitstr = params.UNIT ? '' : '-Dmaven.test.skip=true'
 
+                    echo "Building Maven project"
+
                     sh "mvn clean package ${unitstr}"
                 }
             }
@@ -53,7 +64,7 @@ pipeline {
 
         stage('Code Coverage') {
             when {
-                anyOf {
+                allOf {
                     expression {
                         return params.code
                     }
@@ -63,19 +74,46 @@ pipeline {
             }
 
             steps {
-                echo 'Running code coverage'
+                echo 'Running JaCoCo code coverage'
 
-                sh 'mvn org.jacoco:jacoco-maven-plugin:0.8.13:prepare-agent test org.jacoco:jacoco-maven-plugin:0.8.13:report'
-                sh 'ls -lh target/jacoco.exec target/site/jacoco/'
+                sh '''
+                    mvn org.jacoco:jacoco-maven-plugin:0.8.13:prepare-agent \
+                        test \
+                        org.jacoco:jacoco-maven-plugin:0.8.13:report
+                '''
+
+                sh '''
+                    echo "Checking JaCoCo reports"
+                    ls -lh target/jacoco.exec
+                    ls -lh target/site/jacoco/
+                '''
             }
+
             post {
-             success {
-               jacoco(
-                execPattern: 'target/jacoco.exec',
-                classPattern: 'target/classes',
-                sourcePattern: 'src/main/java'
-                )
-             }
+                success {
+                    echo 'Publishing JaCoCo report in Jenkins'
+
+                    jacoco(
+                        execPattern: 'target/jacoco.exec',
+                        classPattern: 'target/classes',
+                        sourcePattern: 'src/main/java'
+                    )
+                }
+            }
+        }
+    }
+
+    post {
+        success {
+            echo 'Jenkins pipeline completed successfully'
+        }
+
+        failure {
+            echo 'Jenkins pipeline failed'
+        }
+
+        always {
+            echo 'Pipeline execution finished'
         }
     }
 }
