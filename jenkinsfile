@@ -10,7 +10,7 @@ pipeline {
     } 
  
     stages { 
-       /* stage('Checkout') {                   //when 
+       /* stage('Checkout') {                   //when we
             steps { 
                 deleteDir() 
                 git branch: 'master', 
